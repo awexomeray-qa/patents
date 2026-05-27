@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>AXR 특허 대시보드</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0c0c1a;color:#e2e8f0;font-family:'Apple SD Gothic Neo',system-ui,sans-serif;overflow:hidden}
+button{cursor:pointer;font-family:inherit}
+#app{max-width:430px;margin:0 auto;height:100vh;display:flex;flex-direction:column;background:#0c0c1a}
+.hdr{background:#0c0c1a;border-bottom:1px solid #1e1e3a;padding:12px 14px;display:flex;align-items:center;flex-shrink:0}
+.hdr-brand{font-size:9px;color:#f97316;font-weight:800;letter-spacing:2px}
+.hdr-title{font-size:14px;font-weight:800;color:#f1f5f9}
+.hdr-time{margin-left:auto;font-size:9px;color:#475569}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:68px}
+.content::-webkit-scrollbar{display:none}
+.nav{position:absolute;bottom:0;left:0;right:0;background:#0c0c1a;border-top:1px solid #1e1e3a;display:flex;padding:6px 0 16px}
+.nav-btn{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0}
+.nav-ico{font-size:18px}.nav-lbl{font-size:9px;font-weight:700}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px 12px 0}
+.kpi{background:#131326;border-radius:12px;padding:12px 14px;border-top:3px solid var(--c)}
+.kpi-v{font-size:28px;font-weight:900;color:var(--c);line-height:1;margin:4px 0 2px}
+.kpi-l{font-size:10px;color:#e2e8f0;font-weight:700}.kpi-s{font-size:9px;color:#475569}
+.kpi.full{grid-column:1/3;display:flex;align-items:center;gap:16px}
+.kpi.full .kpi-v{font-size:38px}
+.card{background:#131326;border:1px solid #1e1e3a;border-radius:12px;padding:14px;margin:10px 12px 0}
+.sec{font-size:9px;color:#64748b;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px}
+.brow{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.bcat{width:30px;font-size:10px;color:#94a3b8;text-align:right;font-weight:600}
+.btrk{flex:1;background:#0c0c1a;border-radius:3px;height:18px;overflow:hidden}
+.bfill{height:100%;border-radius:3px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+.bnum{font-size:10px;color:#fff;font-weight:700}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ccard{background:#0c0c1a;border:1px solid #1e1e3a;border-radius:10px;padding:11px 12px}
+.chead{display:flex;align-items:center;gap:5px;margin-bottom:7px;font-size:12px;font-weight:800;color:#f1f5f9}
+.cstats{display:flex;gap:12px}
+.csv{font-size:20px;font-weight:900;line-height:1}.csl{font-size:9px;margin-bottom:2px}
+.chips{display:flex;gap:5px;overflow-x:auto;padding:0 12px 7px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border-radius:20px;padding:5px 11px;font-size:10px;font-weight:700;border:1px solid #2a2a4a;background:#131326;color:#64748b;transition:all .15s}
+.chip.on{color:#fff}
+.sbox{position:relative;margin:12px 12px 0}
+.sbox input{width:100%;background:#131326;border:1px solid #2a2a4a;border-radius:10px;padding:11px 12px 11px 36px;color:#e2e8f0;font-size:13px;outline:none}
+.sbox input:focus{border-color:#f97316}
+.sico{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px}
+.plist{padding:0 12px}.pcnt{padding:4px 12px 6px;font-size:11px;color:#475569}
+.pc{background:#131326;border:1px solid #1e1e3a;border-left:3px solid var(--tc);border-radius:10px;padding:12px;margin-bottom:7px;cursor:pointer}
+.pc:active{background:#18182e}
+.phead{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.ptag{border-radius:5px;padding:2px 7px;font-size:9px;font-weight:800;color:#fff}
+.pno{font-size:9px;color:#64748b;font-family:monospace;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptitle{font-size:12px;color:#e2e8f0;font-weight:600;line-height:1.4;margin-bottom:7px}
+.pmeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sbadge{border-radius:5px;padding:2px 7px;font-size:9px;font-weight:700;border:1px solid;white-space:nowrap}
+.gbadge{background:#0c0c1a;border:1px solid #2a2a4a;border-radius:5px;padding:2px 7px;font-size:9px;color:#94a3b8}
+.det{margin-top:11px;padding-top:11px;border-top:1px solid #1e1e3a;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dk{font-size:9px;color:#64748b;margin-bottom:2px}.dv{font-size:10px;color:#cbd5e1;word-break:break-all;line-height:1.35}
+.mrow{display:flex;gap:18px}
+.mv{font-size:26px;font-weight:900;line-height:1}.ml{font-size:9px;color:#64748b;margin-top:2px}
+#ldr{position:fixed;inset:0;background:#0c0c1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:99}
+.spin{width:32px;height:32px;border:3px solid #1e1e3a;border-top-color:#f97316;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lmsg{font-size:11px;color:#64748b;text-align:center;padding:0 24px;line-height:1.9}
+.empty{text-align:center;padding:40px 0;color:#475569;font-size:12px;line-height:2}
+</style>
+</head>
+<body>
+<div id="ldr">
+  <div class="spin"></div>
+  <div class="lmsg" id="lmsg">데이터 불러오는 중...</div>
+</div>
+<div id="app" style="display:none">
+  <div class="hdr">
+    <div><div class="hdr-brand">aweXome Ray</div><div class="hdr-title">특허 관리 대시보드</div></div>
+    <div class="hdr-time" id="htime">-</div>
+  </div>
+  <div class="content" id="ct"></div>
+  <div class="nav" id="nav"></div>
+</div>
+<script>
+// ── GAS API URL ───────────────────────────────────────────
+var GAS_URL='https://script.google.com/a/macros/awexomeray.com/s/AKfycbyKqWu4B8BHi15WImkJmn70Dg0DmLRQVmNqvnkGukt_HpmENDYOY8XMJimNzf-nfcSQ/exec';
+
+var TC={ESP:'#c0392b',EMT:'#a0522d',EQM:'#c0701a',CNT:'#607d8b',XTB:'#d35400',PLT:'#27ae60',BIO:'#2980b9',BAT:'#1a5276',PLA:'#7d3c98',UVL:'#6c3483',SEM:'#795548'};
+var FL={KR:'🇰🇷',US:'🇺🇸',TW:'🇹🇼',JP:'🇯🇵',CN:'🇨🇳',EP:'🇪🇺',PCT:'🌐'};
+var SS={'등록':{bg:'#0d2a1a',c:'#4ade80',b:'#166534'},'심사중':{bg:'#0d1a2a',c:'#60a5fa',b:'#1e40af'},'PCT':{bg:'#0d0d2a',c:'#a78bfa',b:'#4c1d95'},'포기/취하':{bg:'#2a0d0d',c:'#f87171',b:'#991b1b'}};
+var MC={'유지':'#4ade80','검토 필요':'#facc15','포기/취하':'#f87171'};
+var GRADES=['전체 등급','전략','P0','P1','P2','P3'];
+var STATS=['전체 상태','등록','심사중','PCT','포기/취하'];
+var MAINTS=['전체 유지전략','유지','검토 필요','포기/취하'];
+var CTRY=['전체 국가','KR','US','TW','JP','CN','EP','PCT'];
+var D=[],TAB='dash',EXP=null,fG='전체 등급',fS='전체 상태',fM='전체 유지전략',fC='전체 국가',fQ='',srQ='';
+
+function e(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function sb(st){var s=SS[st]||{bg:'#111',c:'#aaa',b:'#333'};return '<span class="sbadge" style="background:'+s.bg+';color:'+s.c+';border-color:'+s.b+'">'+e(st)+'</span>';}
+function mb(m){return '<span style="font-size:9px;font-weight:700;color:'+(MC[m]||'#aaa')+'">'+e(m)+'</span>';}
+function fl(c){return FL[c]||'🏳️';}
+
+function st(){
+  var ids={},byT={},byC={},byM={},tot=D.length,mot=0,reg=0,pnd=0,abd=0;
+  D.forEach(function(p){
+    if(!ids[p.id]){ids[p.id]=1;mot++;}
+    if(p.status==='등록') reg++;
+    else if(p.status==='포기/취하') abd++;
+    else pnd++;
+    if(p.category&&p.category.trim()) byT[p.category]=(byT[p.category]||0)+1;
+    if(!byC[p.country]) byC[p.country]={r:0,p:0};
+    if(p.status==='등록') byC[p.country].r++; else byC[p.country].p++;
+    byM[p.maintenance]=(byM[p.maintenance]||0)+1;
+  });
+  return {tot:tot,mot:mot,reg:reg,pnd:pnd,abd:abd,byT:byT,byC:byC,byM:byM};
+}
+
+function filtered(){
+  return D.filter(function(p){
+    if(fG!=='전체 등급'&&p.grade!==fG) return false;
+    if(fS!=='전체 상태'&&p.status!==fS) return false;
+    if(fM!=='전체 유지전략'&&p.maintenance!==fM) return false;
+    if(fC!=='전체 국가'&&p.country!==fC) return false;
+    if(fQ){var q=fQ.toLowerCase();if(!p.title.toLowerCase().includes(q)&&!p.patentNo.toLowerCase().includes(q)&&!p.inventor.toLowerCase().includes(q)) return false;}
+    return true;
+  });
+}
+
+function rDash(){
+  var s=st(),ta=Object.entries(s.byT).sort(function(a,b){return b[1]-a[1];}),mx=Math.max.apply(null,ta.map(function(x){return x[1];}));
+  var co=['KR','US','TW','JP','CN','EP','PCT'];
+  var h='<div class="kpi-grid">';
+  h+='<div class="kpi full" style="--c:#f97316"><div><div class="kpi-v">'+s.tot+'</div><div class="kpi-l">전체 출원</div><div class="kpi-s">국가별 합계</div></div></div>';
+  [{c:'#60a5fa',v:s.mot,l:'모출원 수',sx:'기술 기준'},{c:'#4ade80',v:s.reg,l:'등록 완료',sx:'KR US TW JP CN EP'},{c:'#facc15',v:s.pnd,l:'심사·출원중',sx:'PCT 포함'},{c:'#f87171',v:s.abd,l:'포기/취하',sx:''}].forEach(function(k){
+    h+='<div class="kpi" style="--c:'+k.c+'"><div class="kpi-v">'+k.v+'</div><div class="kpi-l">'+k.l+'</div><div class="kpi-s">'+k.sx+'</div></div>';
+  });
+  h+='</div><div class="card"><div class="sec">기술분류별 출원 수</div>';
+  ta.forEach(function(t){if(!t[0]||!t[0].trim()) return;h+='<div class="brow"><div class="bcat">'+e(t[0])+'</div><div class="btrk"><div class="bfill" style="width:'+(t[1]/mx*100).toFixed(1)+'%;background:'+(TC[t[0]]||'#555')+'"><span class="bnum">'+t[1]+'</span></div></div></div>';});
+  h+='</div><div class="card"><div class="sec">국가별 현황</div><div class="cgrid">';
+  co.forEach(function(c){var d=s.byC[c];if(!d) return;var isPCT=c==='PCT';h+='<div class="ccard"><div class="chead">'+fl(c)+' '+c+'</div><div class="cstats">';if(!isPCT) h+='<div><div class="csl" style="color:#4ade80">등록</div><div class="csv" style="color:#4ade80">'+d.r+'</div></div>';h+='<div><div class="csl" style="color:#facc15">'+(isPCT?'출원':'출원중')+'</div><div class="csv" style="color:#facc15">'+d.p+'</div></div></div></div>';});
+  h+='</div></div><div class="card" style="margin-bottom:8px"><div class="sec">유지전략 현황</div><div class="mrow">';
+  Object.entries(s.byM).forEach(function(x){h+='<div><div class="mv" style="color:'+(MC[x[0]]||'#aaa')+'">'+x[1]+'</div><div class="ml">'+e(x[0])+'</div></div>';});
+  return h+'</div></div>';
+}
+
+function chips(arr,cur,type,on){return arr.map(function(v){var a=cur===v;return '<span class="chip'+(a?' on':'')+'" style="'+(a?'background:'+on+';border-color:'+on+';':'')+'" onclick="sf(\''+type+'\',\''+e(v)+'\')">'+( FL[v]&&v!=='전체 국가'?FL[v]+' ':'')+e(v)+'</span>';}).join('');}
+
+function rList(){
+  var fp=filtered();
+  var h='<div class="sbox"><span class="sico">🔍</span><input id="ls" type="text" placeholder="특허명·번호·발명자 검색..." value="'+e(fQ)+'" oninput="sq(this.value)"/></div><div style="height:8px"></div>';
+  h+='<div class="chips">'+chips(GRADES,fG,'g','#f97316')+'</div><div class="chips">'+chips(STATS,fS,'s','#60a5fa')+chips(CTRY,fC,'c','#a78bfa')+'</div><div class="chips">'+chips(MAINTS,fM,'m','#4ade80')+'</div>';
+  h+='<div class="pcnt">총 <strong style="color:#f97316">'+fp.length+'</strong>건</div><div class="plist">';
+  fp.forEach(function(p){var isE=EXP===p.patentNo,tc=TC[p.category]||'#555';h+='<div class="pc" style="--tc:'+tc+(isE?';background:#18182e':'')+'" onclick="te(\''+e(p.patentNo)+'\')">';h+='<div class="phead"><span class="ptag" style="background:'+tc+'">'+e(p.category)+'</span><span class="pno">'+e(p.patentNo)+'</span><span>'+fl(p.country)+'</span></div><div class="ptitle">'+(p.title.length>60?e(p.title.slice(0,60))+'…':e(p.title))+'</div><div class="pmeta">'+sb(p.status)+'<span class="gbadge">'+e(p.grade)+'</span>'+mb(p.maintenance)+(p.filingDate?'<span style="font-size:9px;color:#475569">'+e(p.filingDate)+'</span>':'')+'</div>';if(isE){h+='<div class="det">';[['기술번호',p.id],['발명자',p.inventor],['출원번호',p.appNo],['출원일',p.filingDate],['등록번호',p.regNo],['등록일',p.regDate]].forEach(function(x){if(x[1]) h+='<div><div class="dk">'+x[0]+'</div><div class="dv">'+e(x[1])+'</div></div>';});h+='</div>';}h+='</div>';});
+  return h+(fp.length?'':'<div class="empty">검색 결과 없음</div>')+'</div>';
+}
+
+function rSearch(){
+  var res=srQ?D.filter(function(p){var q=srQ.toLowerCase();return p.title.toLowerCase().includes(q)||p.patentNo.toLowerCase().includes(q)||p.inventor.toLowerCase().includes(q);}):[];
+  var h='<div class="sbox"><span class="sico">🔍</span><input id="gs" type="text" autofocus placeholder="특허명·번호·발명자..." value="'+e(srQ)+'" oninput="ss2(this.value)"/></div>';
+  if(srQ) h+='<div class="pcnt">'+res.length+'건 검색됨</div>';
+  h+='<div class="plist">';
+  res.forEach(function(p){var tc=TC[p.category]||'#555';h+='<div class="pc" style="--tc:'+tc+'"><div class="phead"><span class="ptag" style="background:'+tc+'">'+e(p.category)+'</span><span class="pno">'+e(p.patentNo)+'</span><span>'+fl(p.country)+'</span></div><div class="ptitle">'+e(p.title)+'</div><div class="pmeta">'+sb(p.status)+'<span style="font-size:9px;color:#475569">'+e(p.filingDate)+'</span></div></div>';});
+  return h+(!srQ?'<div class="empty">특허명, 번호, 발명자로<br/>검색하세요</div>':res.length?'':'<div class="empty">검색 결과 없음</div>')+'</div>';
+}
+
+function render(){
+  var c=document.getElementById('ct'),sc=c.scrollTop;
+  c.innerHTML=TAB==='dash'?rDash():TAB==='list'?rList():rSearch();
+  c.scrollTop=sc;
+  if(TAB==='list'){var el=document.getElementById('ls');if(el&&fQ){el.focus();el.setSelectionRange(fQ.length,fQ.length);}}
+  if(TAB==='search'){var el=document.getElementById('gs');if(el&&srQ){el.focus();el.setSelectionRange(srQ.length,srQ.length);}}
+  document.getElementById('nav').innerHTML=[{id:'dash',ico:'📊',lbl:'대시보드'},{id:'list',ico:'📋',lbl:'특허 목록'},{id:'search',ico:'🔍',lbl:'검색'}].map(function(t){return '<button class="nav-btn" style="color:'+(TAB===t.id?'#f97316':'#475569')+'" onclick="tb(\''+t.id+'\')"><span class="nav-ico">'+t.ico+'</span><span class="nav-lbl">'+t.lbl+'</span></button>';}).join('');
+}
+
+function tb(t){TAB=t;EXP=null;document.getElementById('ct').scrollTop=0;render();}
+function te(no){var sc=document.getElementById('ct').scrollTop;EXP=EXP===no?null:no;render();document.getElementById('ct').scrollTop=sc;}
+function sf(type,val){var sc=document.getElementById('ct').scrollTop;if(type==='g') fG=val;else if(type==='s') fS=val;else if(type==='m') fM=val;else if(type==='c') fC=val;render();document.getElementById('ct').scrollTop=sc;}
+function sq(v){var sc=document.getElementById('ct').scrollTop;fQ=v;render();document.getElementById('ct').scrollTop=sc;var el=document.getElementById('ls');if(el){el.focus();el.setSelectionRange(v.length,v.length);}}
+function ss2(v){srQ=v;render();var el=document.getElementById('gs');if(el){el.focus();el.setSelectionRange(v.length,v.length);}}
+
+function onData(data){
+  D=data.patents||[];
+  if(data.timestamp){var d=new Date(data.timestamp);document.getElementById('htime').textContent=(d.getMonth()+1)+'/'+(d.getDate())+' 기준';}
+  document.getElementById('ldr').style.display='none';
+  document.getElementById('app').style.display='flex';
+  render();
+}
+
+function onError(msg){
+  document.getElementById('lmsg').innerHTML=
+    '<strong style="color:#f87171">⚠️ CORS 오류</strong><br><br>'+
+    'GAS 배포 설정에서<br>액세스 권한을<br>'+
+    '<strong style="color:#f97316">"모든 사용자 (익명 포함)"</strong><br>으로 변경 후<br>'+
+    '<strong>새 버전으로 재배포</strong>해주세요';
+}
+
+window.addEventListener('DOMContentLoaded',function(){
+  fetch(GAS_URL+'?action=api')
+    .then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    })
+    .then(onData)
+    .catch(function(err){onError(err.message);});
+});
+</script>
+</body>
+</html>
