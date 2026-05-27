@@ -1,3 +1,561 @@
+
+Manufacturing Dashboards
+/
+Claude가 응답을 완료했습니다
+특허관리대시보드만 따로 보면 
+https://script.google.com/a/macros/awexomeray.com/s/AKfycbynTR72rV3e5VMYRkVj_XFqCYXtugK9eCGQ71VqUBn3Mmd4ZPxfBEvYe-tEdsJGUiDNCA/exec
+
+이거인데, 
+
+여기서 raw data file 접근을 별도로 할 수 있어?
+
+오후 1:23
+
+Apps Script 백엔드 직접 접근 불가, Google Drive 경로 탐색 제안
+Apps Script 백엔드 직접 접근 불가, Google Drive 경로 탐색 제안
+Google Apps Script 웹앱 URL로는 제가 직접 raw data에 접근하기 어려워요. 스크립트가 렌더링한 HTML만 볼 수 있고, 뒤에 있는 Google Sheets 데이터에는 직접 접근이 안 됩니다.
+
+다만 Google Drive MCP가 연결되어 있으니, 특허관리 대시보드의 원본 스프레드시트 이름이나 파일 ID를 알면 거기서 직접 데이터를 읽어올 수 있어요.
+
+두 가지 방법이 있습니다:
+
+파일 이름으로 검색 — 특허 관련 스프레드시트 이름을 알려주시면 Drive에서 찾아볼게요
+스크립트 에디터에서 확인 — Apps Script 프로젝트에서 어떤 시트ID를 참조하는지 확인 후 공유해주시면 됩니다
+어떤 방식이 편하세요?
+
+2
+
+오후 1:23
+
+Charted path to locate spreadsheet identifier via Apps Script
+Charted path to locate spreadsheet identifier via Apps Script
+Apps Script 에디터에서 스프레드시트 ID를 찾는 방법입니다:
+
+단계별 안내:
+
+script.google.com 접속
+특허관리 대시보드 프로젝트 열기
+코드 파일(.gs) 중 하나 클릭
+SpreadsheetApp.openById( 또는 getActiveSpreadsheet( 부분 찾기
+보통 이런 형태로 되어 있어요:
+
+javascript
+const ss = SpreadsheetApp.openById('여기가_시트ID');
+// 또는
+const SHEET_ID = '1aBcDeFgHiJkLmNoPqRsTuVwXyZ...';
+그 ID 값 (긴 문자열)을 복사해서 알려주세요
+혹은 더 빠르게: 근수님께 "특허관리 시트 링크" 를 받으면 URL에서 바로 ID가 보입니다:
+
+https://docs.google.com/spreadsheets/d/[여기가_ID]/edit
+어느 쪽이든 ID만 주시면 Drive MCP로 바로 데이터 읽어올게요! 🙂
+
+알겠어. 이 대시보드를 웹앱으로 만들고 싶어.
+
+오후 1:23
+
+대시보드를 웹앱으로 변환하기 위해 현황 파악했다
+대시보드를 웹앱으로 변환하기 위해 현황 파악했다
+먼저 현재 대시보드가 어떻게 생겼는지 확인해볼게요!
+
+
+Failed to fetch: https://script.google.com/a/macros/awexomeray.com/s/AKfycbynTR72rV3e5VMYRkVj_XFqCYXtugK9eCGQ71VqUBn3Mmd4ZPxfBEvYe-tEdsJGUiDNCA/exec
+Failed to fetch: https://script.google.com/a/macros/awexomeray.com/s/AKfycbynTR72rV3e5VMYRkVj_XFqCYXtugK9eCGQ71VqUBn3Mmd4ZPxfBEvYe-tEdsJGUiDNCA/exec
+robots.txt에 막혀있네요. 로그인이 필요한 Google Workspace 앱이라 외부에서 직접 접근이 안 됩니다.
+
+몇 가지 여쭤볼게요:
+
+1. 현재 대시보드에서 어떤 기능들이 있나요?
+
+특허 목록 조회
+상태 필터링 (출원중/등록/거절 등)
+기한 관리 / 알림
+비용 관리
+국가별 현황
+기타?
+2. 웹앱으로 만들 때 목표는?
+
+스마트폰에서 보기 편하게 (모바일 최적화)
+Google Sheets 연동 유지할지, 아니면 독립적인 앱으로?
+사내 직원만 사용? 아니면 외부 접근도?
+3. 스크린샷을 하나 찍어서 공유해주실 수 있나요? 현재 UI가 어떻게 생겼는지 보면 훨씬 빠르게 설계할 수 있어요!
+
+1779855849128_image.png
+브라우저 컨트롤로 확인해봐
+
+오후 1:24
+
+권한 제약을 인식하고 스크린샷으로 대시보드 분석했다
+권한 제약을 인식하고 스크린샷으로 대시보드 분석했다
+script.google.com 접근 권한이 없어서 브라우저로 직접 접근이 막히네요 (Google Workspace 로그인 필요).
+
+하지만 이미 공유해주신 스크린샷으로 충분히 파악했어요! 현재 대시보드를 분석하면:
+
+현재 구성 파악:
+
+① KPI 카드 (상단)
+
+전체 특허 출원: 118건
+모출원 수: 32건
+등록 완료: 66건 (KR/US/TW/CN/JP/EP)
+심사/출원중: 52건 (PCT 포함)
+포기/취하: 11건
+② 기술분류 / 국가별 현황
+
+기술분류별 바 차트 (ESP, EMT, EQM, CNT 등)
+국가별 등록/출원 현황 카드 (KR, US, TW, JP, CN, EP, PCT)
+③ 특허 전체 리스트
+
+필터: 발명자, 출원일, 등록일, 명칭 검색
+등급 필터 (전략/P0~P3), 상태 필터, 유지전략 필터
+상세 테이블 (기술번호, 특허번호, 분류, 국가, 명칭, 발명자, 출원일, 등록일, 상태 등)
+모바일 웹앱으로 만들기 전에 확인할 것들:
+
+데이터를 어떻게 연결할까요?
+
+Google Sheets API로 실시간 연동?
+아니면 일단 샘플 데이터로 UI/UX 프로토타입 먼저?
+어느 방향으로 시작할까요?
+
+실시간연동인데, 우선은 샘플데이터로 먼저 작업하자.
+
+오후 1:25
+
+모바일 대시보드 설계하고 샘플 데이터로 구현 계획 수립했다
+모바일 대시보드 설계하고 샘플 데이터로 구현 계획 수립했다
+좋아요! 샘플 데이터로 모바일 웹앱 먼저 만들겠습니다. 스크린샷 기반으로 전체 구조를 React로 구현할게요.
+
+
+파일 생성됨, 파일 읽음
+파일 생성됨, 파일 읽음
+V
+
+visualize
+React 컴포넌트 파일을 만들었습니다. 위젯 렌더링은 사이즈 제한으로 인해 아티팩트 대신 파일로 제공했어요.
+
+현재 구현된 기능:
+
+① 대시보드 탭
+
+KPI 카드 5개 (가로 스크롤)
+기술분류별 바 차트
+국가별 등록/출원 현황 (2열 그리드)
+유지전략 현황 요약
+② 특허 목록 탭
+
+통합 검색 (특허명/번호/발명자)
+필터 칩: 등급 / 상태 / 국가 / 유지전략
+카드 클릭 시 상세 정보 펼치기
+③ 검색 탭
+
+전체 텍스트 검색
+다음 단계 논의:
+
+이 JSX 파일을 어떻게 배포할지 결정해야 해요:
+
+순수 HTML 단일 파일 — Google Drive에 올려 바로 열기 가능
+GitHub Pages — 무료 호스팅, URL 공유
+Google Apps Script — 기존 인프라에 통합 (Sheets 연동 가장 쉬움)
+Vercel/Netlify — 전문적인 웹앱 배포
+어떤 방향이 좋으세요? Google Sheets 연동까지 생각하면 Google Apps Script 방식이 가장 깔끔할 것 같습니다!
+
+
+Patent dashboard
+코드 · JSX 
+AXR_특허_데이터시트
+Drive
+
+https://docs.google.com/spreadsheets/d/14nJScamL3FSyBAUHZXMY30XMEN5okcFt-otwVi697JY/edit?usp=drivesdk
+
+원본 데이터링크야
+
+구글앱스크립트방식으로 하자. 
+그걸 깃허브에 추가로 올릴수도 있어? 
+네티파이까지는 전부 계정이 있어.
+
+오후 1:32
+
+구글앱스크립트와 깃허브, 네티파이 배포를 위한 이중 아키텍처 설계했다
+구글앱스크립트와 깃허브, 네티파이 배포를 위한 이중 아키텍처 설계했다
+실제 데이터 구조 파악했어요! 이제 3개 파일 세트로 만들겠습니다.
+
+아키텍처:
+
+Code.gs → GAS가 Sheets 직접 읽어서 앱 서빙
+index.html → GAS 템플릿 (실시간 데이터 주입)
+netlify/index.html → GAS API 호출하는 독립 버전
+
+4개의 파일 생성됨, 명령 실행함, 파일 읽음
+4개의 파일 생성됨, 명령 실행함, 파일 읽음
+4개 파일 완성입니다!
+
+배포 순서 요약
+1️⃣ Google Apps Script (필수 먼저)
+script.google.com → 새 프로젝트
+Code.gs 붙여넣기
++ → HTML 파일 → 이름 index → index.html 붙여넣기
+배포 → 새 배포 → 웹 앱
+액세스 권한: awexomeray.com 조직 내로 설정하면 사내용
+Netlify와 함께 쓰려면 모든 사용자로
+2️⃣ Netlify (선택)
+netlify/index.html 안의 GAS_API_URL 한 줄만 실제 GAS URL로 교체
+GitHub에 올리고 Netlify 연결하면 끝
+3️⃣ 실제 데이터 연동 포인트
+실제 Sheets 데이터를 읽으면 현재 구현 기준으로:
+
+총 119건 파싱
+등록번호 유무로 상태 자동 판별
+특허 유지 관련 시트의 "현재 상태"에서 포기/검토 자동 매핑
+GAS 배포하시면 URL 공유해주세요, 바로 테스트해볼게요!
+
+
+Code
+GS 
+
+Index
+코드 · HTML 
+
+Index
+코드 · HTML 
+
+Readme
+문서 · MD 
+index.html이 무거운지 안열리네.
+
+오후 1:48
+
+HTML 파일을 간소화하여 성능 개선 방안 모색했다
+HTML 파일을 간소화하여 성능 개선 방안 모색했다
+GAS의 index.html이 문제네요. HtmlService는 파일 크기 제한(100KB)이 있어요. 핵심만 남기고 대폭 경량화할게요.
+
+
+HTML 파일 최적화를 위해 구조 재설계를 구상했다
+HTML 파일 최적화를 위해 구조 재설계를 구상했다
+21KB자체는 괜찮은데, JSON 주입 후 렌더링 시 문제가 생기는 거네요. google.script.run으로 비동기 데이터 호출 방식으로 완전히 바꿀게요.
+
+
+명령 2개 실행함, 파일 읽음
+명령 2개 실행함, 파일 읽음
+핵심 변경사항:
+
+왜 안 열렸냐 → 이전 버전은 119개 특허 JSON을 HTML에 직접 주입해서 렌더링 시 페이지가 너무 커졌어요.
+
+이번 변경:
+
+index.html → 15KB의 가벼운 UI 셸만
+데이터는 google.script.run.getPatentData() 로 비동기 호출
+구글 폰트 제거 → 시스템 폰트 사용
+외부 라이브러리 0개 (순수 vanilla JS)
+GAS에 올리는 방법:
+
+Code.gs 내용 → 기존 코드 전체 교체
+HTML 파일 이름이 반드시 index 여야 해요 (확장자 없이)
+배포 → 새 버전으로 다시 배포 (기존 배포는 구버전 캐시됨)
+배포하고 URL 테스트해보세요!
+
+
+Code
+GS 
+
+Index
+코드 · HTML 
+1779857511744_image.png
+여전히 안돼
+
+오후 1:52
+
+파일 직접 열기 문제 진단하고 해결책 구상했음
+파일 직접 열기 문제 진단하고 해결책 구상했음
+google is not defined 에러네요 — Claude에서 직접 HTML을 열면 GAS 환경이 아니라서 google.script.run이 없어요.
+
+두 가지 모드를 모두 지원하도록 수정할게요:
+
+GAS 배포 환경: google.script.run 사용
+직접 열기 / Netlify: GAS API URL로 fetch
+
+명령 실행함, 파일 읽음
+명령 실행함, 파일 읽음
+수정 완료입니다. 이제 3가지 모드 자동 감지로 동작해요:
+
+상황	동작
+GAS 배포 URL로 접속	google.script.run 으로 Sheets 직접 읽기 ✅
+Claude에서 직접 열기	GAS URL 입력창 표시
+Netlify 등 외부	입력한 GAS URL로 API fetch
+지금 바로 쓰려면:
+
+Code.gs → GAS 프로젝트에 붙여넣기
+index.html → GAS에서 HTML 파일 이름 index로 추가
+배포 → 새 배포 (⚠️ 반드시 새 배포, 기존 배포는 캐시됨)
+배포된 URL로 접속
+배포 URL 받으면 바로 테스트해볼게요!
+
+
+Index
+코드 · HTML 
+
+Code
+GS 
+index 파일을 다운받아서 올리는거야, 코드를 복사해서 올리는거야?
+
+오후 1:55
+
+GAS 코드 편집기에 직접 붙여넣기하는 방식을 설명했다
+GAS 코드 편집기에 직접 붙여넣기하는 방식을 설명했다
+코드를 복사해서 붙여넣기 하는 방식이에요. GAS는 파일 업로드가 없어요.
+
+GAS에 올리는 방법 (단계별)
+① Code.gs
+
+GAS 프로젝트 열기
+기본으로 있는 코드.gs 파일 클릭
+내용 전체 선택(Cmd+A) → 삭제
+Code.gs 파일 열어서 전체 복사 → 붙여넣기
+② index.html
+
+좌측 + 버튼 클릭
+HTML 선택
+파일 이름: index 입력 (확장자 없이!)
+생성된 파일의 내용 전체 삭제
+index.html 파일 열어서 전체 복사 → 붙여넣기
+③ 배포
+
+우측 상단 배포 → 새 배포
+유형: 웹 앱
+액세스: awexomeray.com의 모든 사용자
+배포 클릭 → URL 복사
+복사하기 편하게 두 파일 내용을 바로 보여드릴까요?
+
+모든 사용자로했어. 
+https://script.google.com/macros/s/AKfycbwM2aQY-ATblF-8pCXPN0Yob-eaAGhpKZTMuZQvo3PFJpIG2sQJcbCRnEMZbIZfXstHRw/exec
+
+오후 1:56
+
+배포된 GAS 앱 접근성 검증 시도했다
+배포된 GAS 앱 접근성 검증 시도했다
+바로 테스트해볼게요!
+
+
+접근 제약을 우회하려 대안 방법 모색했다
+접근 제약을 우회하려 대안 방법 모색했다
+브라우저 권한이 막혀있네요. web_fetch로 시도해볼게요.
+
+
+Failed to fetch: https://script.google.com/macros/s/AKfycbwM2aQY-ATblF-8pCXPN0Yob-eaAGhpKZTMuZQvo3PFJpIG2sQJcbCRnEMZbIZfXstHRw/exec
+Failed to fetch: https://script.google.com/macros/s/AKfycbwM2aQY-ATblF-8pCXPN0Yob-eaAGhpKZTMuZQvo3PFJpIG2sQJcbCRnEMZbIZfXstHRw/exec
+제 쪽에서는 Google 정책상 접근이 안 돼요. 직접 스마트폰에서 열어보시면 바로 확인 가능해요!
+
+스마트폰에서 테스트하는 방법:
+
+스마트폰 브라우저(크롬/사파리) 열기
+주소창에 아래 URL 입력하거나 QR 스캔:
+https://script.google.com/macros/s/AKfycbwM2aQY-ATblF-8pCXPN0Yob-eaAGhpKZTMuZQvo3PFJpIG2sQJcbCRnEMZbIZfXstHRw/exec
+
+열었을 때 어떻게 나오는지 스크린샷 찍어서 보내주시면 바로 수정할게요!
+
+1779857863377_image.png
+개인계정이라 그런가보다. 어썸레이로 다시 배포할께.
+
+오후 1:58
+
+계정 불일치 문제를 진단하고 해결책을 제시했습니다
+계정 불일치 문제를 진단하고 해결책을 제시했습니다
+맞아요! URL에 /u/1/이 보이는데, 이게 개인계정(2번째 계정)으로 접근한 거예요.
+
+어썸레이 계정으로 재배포할 때 체크리스트:
+
+배포 설정:
+
+실행 계정: 나 (awexomeray.com 계정)
+액세스 권한: awexomeray.com의 모든 사용자 또는 모든 사용자
+주의사항:
+
+기존 배포는 삭제하지 말고 → 새 배포 로 새로 만들기
+배포 후 새 URL이 생성됨 → 그 URL로 접속
+재배포하고 새 URL 주시면 바로 확인할게요! 🙂
+
+https://script.google.com/a/macros/awexomeray.com/s/AKfycbzvHQU_-STXAviTfkfXsBmjJNGvvGwzD0bTnNea1ugfNNVkK0OwnLrydiW2OLvAf_4E/exec
+
+오후 1:59
+
+Investigated deployed script endpoint functionality
+Investigated deployed script endpoint functionality
+제 쪽에선 여전히 막히네요. 스마트폰이나 브라우저에서 직접 열어보시고 스크린샷 보내주세요!
+
+어썸레이 계정으로 로그인된 상태에서 접속해야 열릴 거예요. 혹시 액세스 권한을 "모든 사용자" (로그인 불필요)로 설정하셨나요, 아니면 "awexomeray.com 사용자" (로그인 필요)로 하셨나요?
+
+사내용이면 → awexomeray.com 사용자 ✅
+외부/스마트폰 편하게 → 모든 사용자 (로그인 없이 접근 가능)
+1779857993441_image.png
+오후 2:00
+작동합니다! 🎉 실제 Sheets 데이터가 잘 불러와졌네요!
+
+화면에서 보이는 실제 데이터:
+
+전체 출원 118건, 모출원 32건, 등록 완료 64건
+ESP 29건, EMT 23건, CNT 14건 순
+KR 등록 24 / US 등록 15 / TW 등록 14
+몇 가지 수정할 부분이 보여요:
+
+기술분류 마지막에 빈 행 하나가 차트에 뜨고 있어요 (맨 아래 1짜리 막대)
+KPI 카드가 화면에 꽉 차서 오른쪽이 잘려요 — 스크롤 필요
+PCT 등록 0건 — PCT는 등록 개념이 없으니 출원중으로만 표시하는 게 맞아요
+이것들 바로 수정할까요? 그리고 스마트폰에서도 열어보셨나요? 모바일 UI가 핵심이라 확인이 필요해요!
+
+IMG_5268.PNG
+IMG_5267.PNG
+IMG_5266.PNG
+스마트폰에서는 잘 나와. 바로 수정해줘.
+
+오후 2:14
+완벽하게 작동하네요! 🎉 바로 수정할게요.
+
+수정 사항:
+
+기술분류 차트 맨 아래 빈 행 (1) 제거
+KPI 카드 가로 스크롤 → 2열 그리드로 변경
+PCT 등록 0 표시 제거 (출원중만 표시)
+
+명령 실행함, 파일 읽음
+명령 실행함, 파일 읽음
+수정된 index.html이에요. GAS에 붙여넣고 배포 → 새 버전으로 배포 하시면 돼요.
+
+수정 내용:
+
+✅ 기술분류 차트 맨 아래 빈 행(1) → 빈 카테고리 필터링으로 제거
+✅ KPI 카드 → 2열 그리드로 변경 (전체 출원은 강조해서 전체 너비)
+✅ PCT → 등록 0 숨기고 출원 수만 표시
+
+Index
+코드 · HTML 
+https://script.google.com/a/macros/awexomeray.com/s/AKfycbyKqWu4B8BHi15WImkJmn70Dg0DmLRQVmNqvnkGukt_HpmENDYOY8XMJimNzf-nfcSQ/exec
+
+완료했어.
+이걸 짧은 url로 하고싶어.
+
+오후 2:50
+
+URL 단축 방법들을 비교하고 최적 솔루션을 검토했다
+URL 단축 방법들을 비교하고 최적 솔루션을 검토했다
+몇 가지 방법이 있어요:
+
+① 가장 빠른 방법 — bit.ly
+
+bit.ly 접속
+위 URL 붙여넣기
+커스텀 슬러그 설정 가능: bit.ly/axr-patent
+② Netlify로 짧은 도메인 — 추천 ⭐
+
+Netlify 계정이 있으시니, netlify/index.html 배포하면:
+
+axr-patent.netlify.app 같은 짧은 URL 자동 생성
+커스텀 도메인 연결도 가능: patent.awexomeray.com
+netlify/index.html 안에 GAS URL만 한 줄 수정하면 돼요:
+
+javascript
+var GAS_URL = 'https://script.google.com/a/macros/awexomeray.com/s/AKfycbyKqWu4B8BHi15WImkJmn70Dg0DmLRQVmNqvnkGukt_HpmENDYOY8XMJimNzf-nfcSQ/exec';
+③ Google Sites
+
+sites.google.com에서 awexomeray 도메인으로 페이지 만들고 GAS 앱 삽입
+어느 방향으로 가실래요? Netlify 쪽이면 바로 수정된 파일 드릴게요!
+
+2번으로 하자.
+
+오후 2:51
+
+Grappled with Netlify deployment and CORS authentication hurdles
+Grappled with Netlify deployment and CORS authentication hurdles
+netlify/index.html에 GAS URL 넣고 바로 드릴게요!
+
+
+명령 실행함, 파일 읽음
+명령 실행함, 파일 읽음
+파일 준비됐어요! Netlify 배포 순서입니다:
+
+① GitHub에 올리기
+
+저장소 생성 → index.html 파일 하나만 업로드
+② Netlify 연결
+
+netlify.com → Add new site → Import from Git
+GitHub 저장소 선택
+빌드 설정 없이 그냥 Deploy
+Site name 변경: axr-patent → axr-patent.netlify.app
+⚠️ 중요: CORS 문제 가능성
+
+Netlify에서 GAS API를 호출할 때 CORS 오류가 날 수 있어요. 그러면 GAS에서 재배포 시 액세스를 "모든 사용자 (로그인 불필요)" 로 바꿔야 해요.
+
+현재 설정(awexomeray.com 사용자)은 로그인이 필요해서 외부 fetch가 막힐 수 있거든요.
+
+일단 배포해보고 오류 나면 알려주세요!
+
+
+Index
+코드 · HTML 
+사이트 네임 어디서 바꿔?
+
+오후 3:00
+
+Netlify 사이트 이름 변경 위치를 파악했습니다
+Netlify 사이트 이름 변경 위치를 파악했습니다
+Netlify 배포 완료 후:
+
+Site configuration → Site name에서 변경
+
+순서:
+
+Netlify 대시보드에서 해당 사이트 클릭
+상단 메뉴 Site configuration
+Site name 옆 Change site name 클릭
+원하는 이름 입력 → Save
+axr-patent 로 하면 → axr-patent.netlify.app 이 돼요!
+
+혹시 배포는 됐나요? CORS 오류 없이 데이터 잘 불러오는지 확인이 필요해요 🙂
+
+CORS 오류가 나네.
+
+오후 3:02
+예상했던 문제예요! GAS를 익명 접근 가능하게 재배포해야 해요.
+
+GAS에서 해결 방법:
+
+script.google.com → 해당 프로젝트 열기
+우측 상단 배포 → 배포 관리
+현재 배포 옆 ✏️ 편집 클릭
+액세스 권한 → 모든 사용자 로 변경
+awexomeray.com의 모든 사용자 ❌
+모든 사용자 ✅ (로그인 불필요)
+새 버전으로 배포 → 새 URL 생성됨
+새 URL 받으면 netlify/index.html 안의 GAS_URL 한 줄만 바꿔서 다시 올리면 돼요!
+
+https://script.google.com/macros/s/AKfycby64-1xJ6XQYOLkgxRsqNQMCe_At3U-DmXLB260VomRjav6UcVhjO2UOsC9i75KGf3m/exec
+
+오후 3:03
+
+명령 실행함, 파일 읽음
+명령 실행함, 파일 읽음
+URL 업데이트 완료! 이 파일로 GitHub에서 교체하면 돼요.
+
+GitHub에서 교체하는 방법:
+
+저장소의 index.html 클릭
+우측 상단 ✏️ 편집 클릭
+전체 선택(Cmd+A) → 삭제 → 새 내용 붙여넣기
+Commit changes
+커밋하면 Netlify가 자동으로 재배포해줘요! 완료되면 URL 테스트해보세요 🙂
+
+
+Index
+코드 · HTML 
+
+
+
+
+
+
+Claude는 AI이며 실수할 수 있습니다. 응답을 다시 한번 확인해 주세요.
+
+
+raw
+Index · HTML
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -81,8 +639,8 @@ button{cursor:pointer;font-family:inherit}
 </div>
 <script>
 // ── GAS API URL ───────────────────────────────────────────
-var GAS_URL='https://script.google.com/a/macros/awexomeray.com/s/AKfycbyKqWu4B8BHi15WImkJmn70Dg0DmLRQVmNqvnkGukt_HpmENDYOY8XMJimNzf-nfcSQ/exec';
-
+var GAS_URL='https://script.google.com/macros/s/AKfycby64-1xJ6XQYOLkgxRsqNQMCe_At3U-DmXLB260VomRjav6UcVhjO2UOsC9i75KGf3m/exec';
+ 
 var TC={ESP:'#c0392b',EMT:'#a0522d',EQM:'#c0701a',CNT:'#607d8b',XTB:'#d35400',PLT:'#27ae60',BIO:'#2980b9',BAT:'#1a5276',PLA:'#7d3c98',UVL:'#6c3483',SEM:'#795548'};
 var FL={KR:'🇰🇷',US:'🇺🇸',TW:'🇹🇼',JP:'🇯🇵',CN:'🇨🇳',EP:'🇪🇺',PCT:'🌐'};
 var SS={'등록':{bg:'#0d2a1a',c:'#4ade80',b:'#166534'},'심사중':{bg:'#0d1a2a',c:'#60a5fa',b:'#1e40af'},'PCT':{bg:'#0d0d2a',c:'#a78bfa',b:'#4c1d95'},'포기/취하':{bg:'#2a0d0d',c:'#f87171',b:'#991b1b'}};
@@ -92,12 +650,12 @@ var STATS=['전체 상태','등록','심사중','PCT','포기/취하'];
 var MAINTS=['전체 유지전략','유지','검토 필요','포기/취하'];
 var CTRY=['전체 국가','KR','US','TW','JP','CN','EP','PCT'];
 var D=[],TAB='dash',EXP=null,fG='전체 등급',fS='전체 상태',fM='전체 유지전략',fC='전체 국가',fQ='',srQ='';
-
+ 
 function e(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function sb(st){var s=SS[st]||{bg:'#111',c:'#aaa',b:'#333'};return '<span class="sbadge" style="background:'+s.bg+';color:'+s.c+';border-color:'+s.b+'">'+e(st)+'</span>';}
 function mb(m){return '<span style="font-size:9px;font-weight:700;color:'+(MC[m]||'#aaa')+'">'+e(m)+'</span>';}
 function fl(c){return FL[c]||'🏳️';}
-
+ 
 function st(){
   var ids={},byT={},byC={},byM={},tot=D.length,mot=0,reg=0,pnd=0,abd=0;
   D.forEach(function(p){
@@ -112,7 +670,7 @@ function st(){
   });
   return {tot:tot,mot:mot,reg:reg,pnd:pnd,abd:abd,byT:byT,byC:byC,byM:byM};
 }
-
+ 
 function filtered(){
   return D.filter(function(p){
     if(fG!=='전체 등급'&&p.grade!==fG) return false;
@@ -123,7 +681,7 @@ function filtered(){
     return true;
   });
 }
-
+ 
 function rDash(){
   var s=st(),ta=Object.entries(s.byT).sort(function(a,b){return b[1]-a[1];}),mx=Math.max.apply(null,ta.map(function(x){return x[1];}));
   var co=['KR','US','TW','JP','CN','EP','PCT'];
@@ -140,9 +698,9 @@ function rDash(){
   Object.entries(s.byM).forEach(function(x){h+='<div><div class="mv" style="color:'+(MC[x[0]]||'#aaa')+'">'+x[1]+'</div><div class="ml">'+e(x[0])+'</div></div>';});
   return h+'</div></div>';
 }
-
+ 
 function chips(arr,cur,type,on){return arr.map(function(v){var a=cur===v;return '<span class="chip'+(a?' on':'')+'" style="'+(a?'background:'+on+';border-color:'+on+';':'')+'" onclick="sf(\''+type+'\',\''+e(v)+'\')">'+( FL[v]&&v!=='전체 국가'?FL[v]+' ':'')+e(v)+'</span>';}).join('');}
-
+ 
 function rList(){
   var fp=filtered();
   var h='<div class="sbox"><span class="sico">🔍</span><input id="ls" type="text" placeholder="특허명·번호·발명자 검색..." value="'+e(fQ)+'" oninput="sq(this.value)"/></div><div style="height:8px"></div>';
@@ -151,7 +709,7 @@ function rList(){
   fp.forEach(function(p){var isE=EXP===p.patentNo,tc=TC[p.category]||'#555';h+='<div class="pc" style="--tc:'+tc+(isE?';background:#18182e':'')+'" onclick="te(\''+e(p.patentNo)+'\')">';h+='<div class="phead"><span class="ptag" style="background:'+tc+'">'+e(p.category)+'</span><span class="pno">'+e(p.patentNo)+'</span><span>'+fl(p.country)+'</span></div><div class="ptitle">'+(p.title.length>60?e(p.title.slice(0,60))+'…':e(p.title))+'</div><div class="pmeta">'+sb(p.status)+'<span class="gbadge">'+e(p.grade)+'</span>'+mb(p.maintenance)+(p.filingDate?'<span style="font-size:9px;color:#475569">'+e(p.filingDate)+'</span>':'')+'</div>';if(isE){h+='<div class="det">';[['기술번호',p.id],['발명자',p.inventor],['출원번호',p.appNo],['출원일',p.filingDate],['등록번호',p.regNo],['등록일',p.regDate]].forEach(function(x){if(x[1]) h+='<div><div class="dk">'+x[0]+'</div><div class="dv">'+e(x[1])+'</div></div>';});h+='</div>';}h+='</div>';});
   return h+(fp.length?'':'<div class="empty">검색 결과 없음</div>')+'</div>';
 }
-
+ 
 function rSearch(){
   var res=srQ?D.filter(function(p){var q=srQ.toLowerCase();return p.title.toLowerCase().includes(q)||p.patentNo.toLowerCase().includes(q)||p.inventor.toLowerCase().includes(q);}):[];
   var h='<div class="sbox"><span class="sico">🔍</span><input id="gs" type="text" autofocus placeholder="특허명·번호·발명자..." value="'+e(srQ)+'" oninput="ss2(this.value)"/></div>';
@@ -160,7 +718,7 @@ function rSearch(){
   res.forEach(function(p){var tc=TC[p.category]||'#555';h+='<div class="pc" style="--tc:'+tc+'"><div class="phead"><span class="ptag" style="background:'+tc+'">'+e(p.category)+'</span><span class="pno">'+e(p.patentNo)+'</span><span>'+fl(p.country)+'</span></div><div class="ptitle">'+e(p.title)+'</div><div class="pmeta">'+sb(p.status)+'<span style="font-size:9px;color:#475569">'+e(p.filingDate)+'</span></div></div>';});
   return h+(!srQ?'<div class="empty">특허명, 번호, 발명자로<br/>검색하세요</div>':res.length?'':'<div class="empty">검색 결과 없음</div>')+'</div>';
 }
-
+ 
 function render(){
   var c=document.getElementById('ct'),sc=c.scrollTop;
   c.innerHTML=TAB==='dash'?rDash():TAB==='list'?rList():rSearch();
@@ -169,13 +727,13 @@ function render(){
   if(TAB==='search'){var el=document.getElementById('gs');if(el&&srQ){el.focus();el.setSelectionRange(srQ.length,srQ.length);}}
   document.getElementById('nav').innerHTML=[{id:'dash',ico:'📊',lbl:'대시보드'},{id:'list',ico:'📋',lbl:'특허 목록'},{id:'search',ico:'🔍',lbl:'검색'}].map(function(t){return '<button class="nav-btn" style="color:'+(TAB===t.id?'#f97316':'#475569')+'" onclick="tb(\''+t.id+'\')"><span class="nav-ico">'+t.ico+'</span><span class="nav-lbl">'+t.lbl+'</span></button>';}).join('');
 }
-
+ 
 function tb(t){TAB=t;EXP=null;document.getElementById('ct').scrollTop=0;render();}
 function te(no){var sc=document.getElementById('ct').scrollTop;EXP=EXP===no?null:no;render();document.getElementById('ct').scrollTop=sc;}
 function sf(type,val){var sc=document.getElementById('ct').scrollTop;if(type==='g') fG=val;else if(type==='s') fS=val;else if(type==='m') fM=val;else if(type==='c') fC=val;render();document.getElementById('ct').scrollTop=sc;}
 function sq(v){var sc=document.getElementById('ct').scrollTop;fQ=v;render();document.getElementById('ct').scrollTop=sc;var el=document.getElementById('ls');if(el){el.focus();el.setSelectionRange(v.length,v.length);}}
 function ss2(v){srQ=v;render();var el=document.getElementById('gs');if(el){el.focus();el.setSelectionRange(v.length,v.length);}}
-
+ 
 function onData(data){
   D=data.patents||[];
   if(data.timestamp){var d=new Date(data.timestamp);document.getElementById('htime').textContent=(d.getMonth()+1)+'/'+(d.getDate())+' 기준';}
@@ -183,7 +741,7 @@ function onData(data){
   document.getElementById('app').style.display='flex';
   render();
 }
-
+ 
 function onError(msg){
   document.getElementById('lmsg').innerHTML=
     '<strong style="color:#f87171">⚠️ CORS 오류</strong><br><br>'+
@@ -191,7 +749,7 @@ function onError(msg){
     '<strong style="color:#f97316">"모든 사용자 (익명 포함)"</strong><br>으로 변경 후<br>'+
     '<strong>새 버전으로 재배포</strong>해주세요';
 }
-
+ 
 window.addEventListener('DOMContentLoaded',function(){
   fetch(GAS_URL+'?action=api')
     .then(function(r){
@@ -204,3 +762,5 @@ window.addEventListener('DOMContentLoaded',function(){
 </script>
 </body>
 </html>
+ 
+
